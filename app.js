@@ -24,7 +24,7 @@
       ev.preventDefault();
       var q = document.getElementById("q").value.trim().toLowerCase();
       var hit = (window.PRACTICE_PRODUCTS || []).filter(function (p) {
-        return p.id === q || p.title.toLowerCase().indexOf(q) >= 0;
+        return p.id.toLowerCase() === q || p.title.toLowerCase().indexOf(q) >= 0;
       })[0];
       var msg = document.getElementById("nohit");
       if (hit) location.href = "products/" + hit.id + "/";
