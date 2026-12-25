@@ -1,8 +1,19 @@
 (function () {
   var KEY = "practice-tags:";
   function find(id) { return (window.PRACTICE_PRODUCTS || []).filter(function (p) { return p.id === id; })[0]; }
+  // Saved tags are kept in a cookie of this site, so a second browser given the same cookies shows them too.
+  var FOLDER = "/guild-practice-tags/";
+  function read(id) {
+    var name = encodeURIComponent(KEY + id) + "=";
+    var hit = document.cookie.split("; ").filter(function (c) { return c.indexOf(name) === 0; })[0];
+    return hit ? decodeURIComponent(hit.slice(name.length)) : null;
+  }
+  function write(id, text, seconds) {
+    document.cookie = encodeURIComponent(KEY + id) + "=" + encodeURIComponent(text) + "; path=" + FOLDER +
+      "; max-age=" + seconds + "; SameSite=Lax; Secure";
+  }
   function tagsOf(p) {
-    var kept = localStorage.getItem(KEY + p.id);
+    var kept = read(p.id);
     if (kept !== null) { try { return JSON.parse(kept); } catch (e) {} }
     return p.tags.slice();
   }
@@ -31,7 +42,7 @@
       else msg.textContent = "No practice record matches \u201c" + q + "\u201d.";
     });
     document.getElementById("reset").addEventListener("click", function () {
-      (window.PRACTICE_PRODUCTS || []).forEach(function (p) { localStorage.removeItem(KEY + p.id); });
+      (window.PRACTICE_PRODUCTS || []).forEach(function (p) { write(p.id, "", 0); });
       location.reload();
     });
   }
@@ -42,7 +53,7 @@
     var p = find(page.getAttribute("data-product"));
     if (!p) { page.textContent = "No such practice record."; return; }
     document.title = p.title + " \u2014 Practice Tags";
-    document.getElementById("title").textContent = p.title;
+    document.getElementById("title").textContent = p.title + " " + p.id;
     document.getElementById("number").textContent = p.id;
     document.getElementById("color").textContent = p.color;
     document.getElementById("size").textContent = p.size;
@@ -62,7 +73,7 @@
         var has = list.some(function (x) { return x.toLowerCase() === t.toLowerCase(); });
         if (!has) { list.push(t); added.push(t); }
       });
-      localStorage.setItem(KEY + p.id, JSON.stringify(list));
+      write(p.id, JSON.stringify(list), 86400);
       show();
       box.blur();
       saved.textContent = added.length ? "Saved. Added " + added.join(", ") + "." : "Saved. Nothing new to add.";
